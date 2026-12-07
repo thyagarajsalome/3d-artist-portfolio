@@ -3,42 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thyagaraja M — Sr. 3D Designer & Architectural Visualisation</title>
-  <meta name="description" content="Senior 3D Designer specialising in architectural & interior visualisation, product renders, and event theming with 10+ years experience." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#080808" />
+  <title>Thyagaraja M — Sr. 3D Designer &amp; Architectural Visualisation</title>
+  <meta name="description" content="Senior 3D Designer specialising in architectural &amp; interior visualisation, product renders, and event theming with 10+ years experience." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Thyagaraja M — Sr. 3D Designer &amp; Architectural Visualisation" />
+  <meta property="og:description" content="Senior 3D Designer specialising in architectural &amp; interior visualisation, product renders, and event theming with 10+ years experience." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080808'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='32' fill='%23ff4d00'%3ETM%3C/text%3E%3C/svg%3E" />
 
   <!-- Preconnect -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" referrerpolicy="no-referrer" />
   <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer" />
   <!-- Material Icons -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons"/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" referrerpolicy="no-referrer" />
 
   <link rel="stylesheet" href="styles.css" />
+  <script defer src="index.js"></script>
 </head>
 <body>
 
+  <a href="#hero-title" class="skip-link visually-hidden">Skip to main content</a>
+
   <!-- ===================== CUSTOM CURSOR ===================== -->
-  <div class="cursor" id="cursor"></div>
-  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
 
   <!-- ===================== LIGHTBOX ===================== -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
-    <button class="lb-close" id="lbClose" aria-label="Close"><i class="fa fa-times"></i></button>
-    <button class="lb-prev"  id="lbPrev"  aria-label="Previous"><i class="fa fa-chevron-left"></i></button>
-    <img class="lb-img" id="lbImg" src="" alt="3D render preview"/>
-    <button class="lb-next"  id="lbNext"  aria-label="Next"><i class="fa fa-chevron-right"></i></button>
-  </div>
+  <dialog class="lightbox" id="lightbox" closedby="any" aria-labelledby="lbTitle">
+    <div class="lb-frame">
+      <h1 id="lbTitle" class="visually-hidden">3D Render Preview</h1>
+      <p class="lb-counter" id="lbCounter" aria-live="polite"></p>
+      <button type="button" class="lb-close" id="lbClose" aria-label="Close preview"><i class="fa fa-times" aria-hidden="true"></i></button>
+      <button type="button" class="lb-prev" id="lbPrev" aria-label="Previous image"><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+      <img class="lb-img" id="lbImg" src="" alt="" />
+      <button type="button" class="lb-next" id="lbNext" aria-label="Next image"><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+    </div>
+  </dialog>
 
   <!-- ===================== HEADER ===================== -->
   <header class="header" id="siteHeader">
     <div class="container navbar">
-      <a href="#home" class="logo" aria-label="Home">TM</a>
+      <a href="#home" class="logo" aria-label="Thyagaraja M Home">TM</a>
 
-      <nav aria-label="Primary navigation">
+      <nav aria-label="Primary">
         <ul class="nav-links" id="navLinks">
           <li><a href="#home"       class="nav-link">Home</a></li>
           <li><a href="#about"      class="nav-link">About</a></li>
@@ -50,21 +63,22 @@
         </ul>
       </nav>
 
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
-        <span class="hamburger"><span></span><span></span><span></span></span>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+        <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
     </div>
   </header>
 
+  <main id="main-content" tabindex="-1">
   <!-- ===================== HERO ===================== -->
-  <section id="home" aria-label="Introduction">
+  <section id="home" tabindex="-1">
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
     <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
 
     <div class="container hero-content">
       <p class="hero-eyebrow">Available for Short Term &amp; Full-time Project Work</p>
-      <h1>THYAGARAJA M</h1>
+      <h1 id="hero-title" tabindex="-1">THYAGARAJA M</h1>
       <p class="hero-role">Sr. 3D Designer &middot; Architectural &amp; Interior Visualisation</p>
       <p class="hero-desc">Crafting photorealistic 3D environments, product renders, and architectural visualisations that turn ideas into immersive visual experiences.</p>
 
@@ -80,8 +94,11 @@
         <a href="tel:+919113989237" class="ci">
           <i class="fa fa-phone" aria-hidden="true"></i>+91 9113989237
         </a>
-        <a href="https://linkedin.com/in/thyagaraja" target="_blank" rel="noopener" class="ci">
+        <a href="https://linkedin.com/in/thyagaraja" target="_blank" rel="noopener noreferrer" class="ci">
           <i class="fab fa-linkedin" aria-hidden="true"></i>linkedin.com/in/thyagaraja
+        </a>
+        <a href="https://thyagarajsalome.github.io/" target="_blank" rel="noopener noreferrer" class="ci">
+          <i class="fas fa-code" aria-hidden="true"></i>thyagarajsalome.github.io
         </a>
       </div>
     </div>
@@ -93,7 +110,7 @@
   </section>
 
   <!-- ===================== ABOUT ===================== -->
-  <section id="about" aria-label="About me">
+  <section id="about" tabindex="-1">
     <div class="container">
       <div class="about-wrap reveal">
 
@@ -103,7 +120,7 @@
           <p>With over <strong>10+ years of experience</strong> in 3D design, I specialise in architectural visualisation, interior rendering, product design, and event theming — delivering high-fidelity visuals that communicate the full potential of a space before a single brick is laid.</p>
           <p>I work with a powerful toolkit that includes <strong>3ds Max, V-Ray, SketchUp, AutoCAD, and Photoshop</strong>, combining technical precision with an eye for drama, light, and material detail.</p>
           <p>Whether it's a luxury residential interior, a commercial showroom, or a themed event stage — I translate client briefs into visuals that sell the vision.</p>
-          <a href="#contact" class="btn btn-primary" style="margin-top:20px;">Let's Collaborate</a>
+          <a href="#contact" class="btn btn-primary about-cta">Let's Collaborate</a>
         </div>
 
         <div class="about-stats">
@@ -132,18 +149,18 @@
   </section>
 
   <!-- ===================== SKILLS ===================== -->
-  <section id="skills" aria-label="Skills and expertise">
+  <section id="skills" tabindex="-1">
     <div class="container">
       <div class="reveal skills-header">
         <p class="section-label">What I Do</p>
         <h2 class="section-title">Skills &amp; <span>Expertise</span></h2>
       </div>
-      <div class="skills-pills reveal" id="skillsPills" role="list"></div>
+      <ul class="skills-pills reveal" id="skillsPills"></ul>
     </div>
   </section>
 
   <!-- ===================== EXPERIENCE ===================== -->
-  <section id="experience" aria-label="Work experience">
+  <section id="experience" tabindex="-1">
     <div class="container">
       <div class="reveal section-header">
         <p class="section-label">Career</p>
@@ -223,25 +240,23 @@
   </section>
 
   <!-- ===================== GALLERY ===================== -->
-  <section id="gallery" aria-label="3D Portfolio Gallery">
+  <section id="gallery" tabindex="-1">
     <div class="container">
       <div class="reveal gallery-header">
         <div>
           <p class="section-label">Portfolio</p>
-          <h2 class="section-title" style="margin-bottom:0;">3D <span>Gallery</span></h2>
+          <h2 class="section-title">3D <span>Gallery</span></h2>
         </div>
         <div class="gallery-controls">
-          <button class="gctl-btn active" id="filterAll" aria-label="Show all" title="All Works">
-            <i class="fa fa-th" aria-hidden="true"></i>
-          </button>
+          <span class="gallery-count">50 Renders</span>
         </div>
       </div>
-      <div class="gallery-grid reveal" id="galleryGrid" role="list"></div>
+      <ul class="gallery-grid reveal" id="galleryGrid"></ul>
     </div>
   </section>
 
   <!-- ===================== PROJECTS ===================== -->
-  <section id="projects" aria-label="Development Projects">
+  <section id="projects" tabindex="-1">
     <div class="container">
       <div class="reveal section-header">
         <p class="section-label">IT Tech Developer</p>
@@ -260,17 +275,15 @@
               <span>React</span><span>TypeScript</span><span>Firebase</span><span>Node.js</span><span>Supabase</span><span>Google Cloud</span>
             </div>
             <div class="project-links">
-              <a href="https://aihomedecorator.com/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <a href="https://aihomedecorator.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
                 <i class="fa fa-globe" aria-hidden="true"></i> Web App
               </a>
-              <a href="https://play.google.com/store/apps/details?id=com.aihomedecorator.twa" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <a href="https://play.google.com/store/apps/details?id=com.aihomedecorator.twa" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
                 <i class="fa fa-mobile-alt" aria-hidden="true"></i> Mobile App
               </a>
             </div>
           </div>
         </article>
-
-        
 
         <article class="project-card">
           <div class="project-icon"><i class="fas fa-calculator" aria-hidden="true"></i></div>
@@ -282,45 +295,45 @@
               <span>HTML</span><span>CSS</span><span>JavaScript</span><span>PWA</span><span>TWA</span>
             </div>
             <div class="project-links">
-              <a href="https://toolwebsite.in/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <a href="https://toolwebsite.in/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
                 <i class="fa fa-globe" aria-hidden="true"></i> Web App
               </a>
-              <a href="https://play.google.com/store/apps/details?id=in.toolwebsite.twa" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <a href="https://play.google.com/store/apps/details?id=in.toolwebsite.twa" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
                 <i class="fa fa-mobile-alt" aria-hidden="true"></i> Mobile (TWA)
               </a>
             </div>
           </div>
         </article>
-        <!-- HDE -->
-         <article class="project-card">
-  <div class="project-icon"><i class="fas fa-home" aria-hidden="true"></i></div>
-  <div class="project-body">
-    <h3>Home Design English</h3>
-    <p class="project-type">Web Application</p>
-    <p>A dedicated platform offering detailed floor plans, 3D architectural visualizations, and modern home design concepts. Built to help users visualize and plan their dream homes with professional layouts.</p>
-    <div class="project-tags">
-      <span>React</span><span>Node.js</span><span>3D Design</span><span>Arch Vis</span>
-    </div>
-    <div class="project-links">
-      <a href="https://homedesignenglish.com/" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-        <i class="fa fa-globe" aria-hidden="true"></i> Visit Website
-      </a>
-    </div>
-  </div>
-</article>
+
+        <article class="project-card">
+          <div class="project-icon"><i class="fas fa-home" aria-hidden="true"></i></div>
+          <div class="project-body">
+            <h3>Home Design English</h3>
+            <p class="project-type">Web Application</p>
+            <p>A dedicated platform offering detailed floor plans, 3D architectural visualizations, and modern home design concepts. Built to help users visualize and plan their dream homes with professional layouts.</p>
+            <div class="project-tags">
+              <span>React</span><span>Node.js</span><span>3D Design</span><span>Arch Vis</span>
+            </div>
+            <div class="project-links">
+              <a href="https://homedesignenglish.com/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                <i class="fa fa-globe" aria-hidden="true"></i> Visit Website
+              </a>
+            </div>
+          </div>
+        </article>
 
       </div>
 
       <div class="reveal projects-cta">
-        <a href="https://frontend-3dartist.netlify.app/" target="_blank" rel="noopener" class="btn btn-primary">
-          <i class="fas fa-code" aria-hidden="true"></i> View Full Dev Portfolio
+        <a href="https://thyagarajsalome.github.io/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          <i class="fas fa-code" aria-hidden="true"></i> Software Engineer Portfolio
         </a>
       </div>
     </div>
   </section>
 
   <!-- ===================== CONTACT ===================== -->
-  <section id="contact" aria-label="Contact information">
+  <section id="contact" tabindex="-1">
     <div class="container">
       <div class="reveal section-header">
         <p class="section-label">Let's Talk</p>
@@ -332,47 +345,47 @@
         <a href="mailto:thyagarajsalome@gmail.com" class="contact-card">
           <div class="cc-icon"><i class="fa fa-envelope" aria-hidden="true"></i></div>
           <div class="cc-info">
-            <h4>Email</h4>
+            <h3>Email</h3>
             <span>thyagarajsalome@gmail.com</span>
           </div>
         </a>
         <a href="tel:+919113989237" class="contact-card">
           <div class="cc-icon"><i class="fa fa-phone" aria-hidden="true"></i></div>
           <div class="cc-info">
-            <h4>Phone</h4>
+            <h3>Phone</h3>
             <span>+91 9113989237</span>
           </div>
         </a>
-        <a href="https://www.linkedin.com/in/thyagaraja" target="_blank" rel="noopener" class="contact-card">
+        <a href="https://www.linkedin.com/in/thyagaraja" target="_blank" rel="noopener noreferrer" class="contact-card">
           <div class="cc-icon"><i class="fab fa-linkedin" aria-hidden="true"></i></div>
           <div class="cc-info">
-            <h4>LinkedIn</h4>
+            <h3>LinkedIn</h3>
             <span>Connect on LinkedIn</span>
           </div>
         </a>
-        <a href="https://frontend-3dartist.netlify.app/" target="_blank" rel="noopener" class="contact-card">
+        <a href="https://thyagarajsalome.github.io/" target="_blank" rel="noopener noreferrer" class="contact-card">
           <div class="cc-icon"><i class="fas fa-code" aria-hidden="true"></i></div>
           <div class="cc-info">
-            <h4>IT Portfolio</h4>
-            <span>frontend-3dartist.netlify.app</span>
+            <h3>Software Engineer Portfolio</h3>
+            <span>thyagarajsalome.github.io</span>
           </div>
         </a>
       </div>
 
       <div class="contact-cta reveal">
-        <a href="https://www.linkedin.com/in/thyagaraja" target="_blank" rel="noopener" class="btn btn-primary">
+        <a href="https://www.linkedin.com/in/thyagaraja" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
           <i class="fab fa-linkedin" aria-hidden="true"></i> Contact Me on LinkedIn
         </a>
       </div>
     </div>
   </section>
+  </main>
 
   <!-- ===================== FOOTER ===================== -->
   <footer>
     <div class="container footer-inner">
-      <img src="./assets/company.png" alt="Company Logo" onerror="this.style.display='none'" height="36"/>
-      <p>&copy; <span id="yr"></span> Thyagaraja M &mdash; 3D Artist Portfolio V1.0.1. All rights reserved.</p>
-      <nav class="footer-nav" aria-label="Footer navigation">
+      <p>&copy; <span id="yr"></span> Thyagaraja M &mdash; 3D Artist Portfolio. All rights reserved.</p>
+      <nav class="footer-nav" aria-label="Footer">
         <a href="#home">Home</a>
         <a href="#about">About</a>
         <a href="#gallery">Gallery</a>
@@ -385,8 +398,5 @@
   <a href="#home" class="back-top" id="backTop" aria-label="Back to top">
     <i class="fa fa-arrow-up" aria-hidden="true"></i>
   </a>
-
-  <!-- ===================== SCRIPTS ===================== -->
-  <script src="index.js"></script>
 </body>
 </html>

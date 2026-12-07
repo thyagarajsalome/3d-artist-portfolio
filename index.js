@@ -2,43 +2,63 @@
  * ============================================================
  *  3D Artist Portfolio — Main Script
  *  Sections:
- *  1.  Custom Cursor
+ *  1.  Custom Cursor (Pointer-fine + Reduced-motion aware)
  *  2.  Navigation Toggle (Mobile)
- *  3.  Active Nav Link on Scroll
- *  4.  Back to Top Button
+ *  3.  Scrollspy (Native scroll-target-group + IO fallback)
+ *  4.  Back to Top Button (IntersectionObserver)
  *  5.  Footer Year
  *  6.  Reveal on Scroll (IntersectionObserver)
  *  7.  Stat Counter Animation
  *  8.  Skills Pills
  *  9.  Gallery Grid
- * 10.  Lightbox
+ * 10.  Lightbox (Native <dialog> + closedby fallback)
  * ============================================================
  */
 
 (function () {
   'use strict';
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
   /* ============================================================
      1. CUSTOM CURSOR
   ============================================================ */
   const cursor     = document.getElementById('cursor');
   const cursorRing = document.getElementById('cursorRing');
-  let ringX = 0;
-  let ringY = 0;
 
-  document.addEventListener('mousemove', (e) => {
-    cursor.style.left = e.clientX + 'px';
-    cursor.style.top  = e.clientY + 'px';
-  });
+  if (cursor && cursorRing && hasFinePointer && !prefersReducedMotion) {
+    let targetX = -100;
+    let targetY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let rafId = 0;
 
-  function animateRing() {
-    ringX += (parseFloat(cursor.style.left || 0) - ringX) * 0.12;
-    ringY += (parseFloat(cursor.style.top  || 0) - ringY) * 0.12;
-    cursorRing.style.left = ringX + 'px';
-    cursorRing.style.top  = ringY + 'px';
-    requestAnimationFrame(animateRing);
+    function animateRing() {
+      ringX += (targetX - ringX) * 0.14;
+      ringY += (targetY - ringY) * 0.14;
+      cursorRing.style.setProperty('--rx', `${ringX}px`);
+      cursorRing.style.setProperty('--ry', `${ringY}px`);
+
+      if (Math.abs(targetX - ringX) > 0.2 || Math.abs(targetY - ringY) > 0.2) {
+        rafId = requestAnimationFrame(animateRing);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    document.addEventListener(
+      'mousemove',
+      (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        cursor.style.setProperty('--cx', `${targetX}px`);
+        cursor.style.setProperty('--cy', `${targetY}px`);
+        if (!rafId) rafId = requestAnimationFrame(animateRing);
+      },
+      { passive: true }
+    );
   }
-  animateRing();
 
 
   /* ============================================================
@@ -46,131 +66,181 @@
   ============================================================ */
   const navToggle = document.getElementById('navToggle');
   const navLinks  = document.getElementById('navLinks');
+  const mobileMq  = window.matchMedia('(max-width: 768px)');
 
-  navToggle.addEventListener('click', () => {
-    const isOpen = navLinks.classList.toggle('active');
-    navToggle.setAttribute('aria-expanded', String(isOpen));
-  });
+  function syncNavInert() {
+    if (!navLinks) return;
+    const isMobile = mobileMq.matches;
+    const isOpen   = navLinks.classList.contains('active');
+    navLinks.inert = isMobile && !isOpen;
+  }
 
-  // Close menu when a nav link is clicked
-  document.querySelectorAll('.nav-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      navLinks.classList.remove('active');
-      navToggle.setAttribute('aria-expanded', 'false');
+  function setMenuOpen(open) {
+    if (!navLinks || !navToggle) return;
+    navLinks.classList.toggle('active', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    syncNavInert();
+  }
+
+  if (navToggle && navLinks) {
+    syncNavInert();
+    mobileMq.addEventListener('change', () => {
+      if (!mobileMq.matches) setMenuOpen(false);
+      else syncNavInert();
     });
-  });
 
-  // Close menu when clicking outside
-  document.addEventListener('click', (e) => {
-    if (
-      navLinks.classList.contains('active') &&
-      !navLinks.contains(e.target) &&
-      !navToggle.contains(e.target)
-    ) {
-      navLinks.classList.remove('active');
-      navToggle.setAttribute('aria-expanded', 'false');
-    }
-  });
+    navToggle.addEventListener('click', () => {
+      setMenuOpen(!navLinks.classList.contains('active'));
+    });
 
+    document.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
 
-  /* ============================================================
-     3. ACTIVE NAV LINK ON SCROLL
-  ============================================================ */
-  const sections   = document.querySelectorAll('section[id]');
-  const navLinkEls = document.querySelectorAll('.nav-link');
-
-  function updateActiveNav() {
-    let currentId = '';
-
-    sections.forEach((section) => {
-      if (window.scrollY >= section.offsetTop - 120) {
-        currentId = section.id;
+    document.addEventListener('click', (e) => {
+      if (
+        navLinks.classList.contains('active') &&
+        !navLinks.contains(e.target) &&
+        !navToggle.contains(e.target)
+      ) {
+        setMenuOpen(false);
       }
     });
 
-    navLinkEls.forEach((link) => {
-      link.classList.toggle(
-        'active',
-        link.getAttribute('href') === '#' + currentId
-      );
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navLinks.classList.contains('active')) {
+        setMenuOpen(false);
+        navToggle.focus();
+      }
     });
   }
 
-  window.addEventListener('scroll', updateActiveNav, { passive: true });
+
+  /* ============================================================
+     3. SCROLLSPY (Native scroll-target-group + IO fallback)
+  ============================================================ */
+  const sections   = document.querySelectorAll('main section[id]');
+  const navLinkEls = document.querySelectorAll('.nav-link');
+
+  if (CSS.supports('scroll-target-group: auto')) {
+    const syncAriaCurrent = () => {
+      const currentLink = document.querySelector('.nav-links a:target-current');
+      navLinkEls.forEach((link) => {
+        link.setAttribute('aria-current', link === currentLink ? 'true' : 'false');
+      });
+    };
+    syncAriaCurrent();
+    document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
+  } else if (sections.length && navLinkEls.length) {
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            navLinkEls.forEach((link) => {
+              const isActive = link.getAttribute('href') === `#${id}`;
+              link.classList.toggle('active', isActive);
+              link.setAttribute('aria-current', String(isActive));
+            });
+          }
+        });
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
+    );
+    sections.forEach((section) => navObserver.observe(section));
+  }
 
 
   /* ============================================================
      4. BACK TO TOP BUTTON
   ============================================================ */
-  const backTop = document.getElementById('backTop');
+  const backTop     = document.getElementById('backTop');
+  const homeSection = document.getElementById('home');
 
-  window.addEventListener(
-    'scroll',
-    () => {
-      backTop.classList.toggle('visible', window.scrollY > 400);
-    },
-    { passive: true }
-  );
+  if (backTop && homeSection) {
+    const backTopObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          backTop.classList.toggle('visible', !entry.isIntersecting);
+        });
+      },
+      { threshold: 0.4 }
+    );
+    backTopObserver.observe(homeSection);
+  }
 
 
   /* ============================================================
      5. FOOTER YEAR
   ============================================================ */
   const yrEl = document.getElementById('yr');
-  if (yrEl) yrEl.textContent = new Date().getFullYear();
+  if (yrEl) yrEl.textContent = String(new Date().getFullYear());
 
 
   /* ============================================================
      6. REVEAL ON SCROLL
   ============================================================ */
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12 }
-  );
-
-  document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+  const revealEls = document.querySelectorAll('.reveal');
+  if (prefersReducedMotion) {
+    revealEls.forEach((el) => el.classList.add('visible'));
+  } else {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => revealObserver.observe(el));
+  }
 
 
   /* ============================================================
      7. STAT COUNTER ANIMATION
   ============================================================ */
   function animateCounter(el, target) {
+    if (prefersReducedMotion) {
+      el.textContent = String(target);
+      return;
+    }
+
     const duration = 2000;
     let startTime  = null;
 
     function step(timestamp) {
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / duration, 1);
-      el.textContent = Math.ceil(progress * target);
+      el.textContent = String(Math.ceil(progress * target));
       if (progress < 1) requestAnimationFrame(step);
     }
 
     requestAnimationFrame(step);
   }
 
-  const counterObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const target = +entry.target.dataset.target;
-          animateCounter(entry.target, target);
-          counterObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.5 }
-  );
-
-  document.querySelectorAll('.stat-num[data-target]').forEach((el) => {
-    counterObserver.observe(el);
-  });
+  const counterEls = document.querySelectorAll('.stat-num[data-target]');
+  if (prefersReducedMotion) {
+    counterEls.forEach((el) => {
+      el.textContent = el.dataset.target;
+    });
+  } else {
+    const counterObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const target = Number(entry.target.dataset.target);
+            animateCounter(entry.target, target);
+            counterObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+    counterEls.forEach((el) => counterObserver.observe(el));
+  }
 
 
   /* ============================================================
@@ -196,17 +266,20 @@
   const pillsContainer = document.getElementById('skillsPills');
 
   if (pillsContainer) {
-    const fragment = document.createDocumentFragment();
+    const pillNodes = SKILLS.map(({ icon, label }) => {
+      const li = document.createElement('li');
+      li.className = 'skill-pill';
 
-    SKILLS.forEach(({ icon, label }) => {
-      const pill = document.createElement('div');
-      pill.className = 'skill-pill';
-      pill.setAttribute('role', 'listitem');
-      pill.innerHTML = `<span class="material-icons" aria-hidden="true">${icon}</span>${label}`;
-      fragment.appendChild(pill);
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'material-icons';
+      iconSpan.setAttribute('aria-hidden', 'true');
+      iconSpan.textContent = icon;
+
+      li.append(iconSpan, document.createTextNode(label));
+      return li;
     });
 
-    pillsContainer.appendChild(fragment);
+    pillsContainer.replaceChildren(...pillNodes);
   }
 
 
@@ -218,99 +291,116 @@
   const imagePaths   = [];
 
   if (galleryGrid) {
-    const fragment = document.createDocumentFragment();
+    const galleryItems = [];
 
     for (let i = 1; i <= TOTAL_IMAGES; i++) {
       const src = `./assets/${i}.webp`;
       imagePaths.push(src);
 
-      // Format display number: 001, 002, ... 050
       const displayNum = String(i).padStart(3, '0');
 
-      const item = document.createElement('div');
-      item.className = 'gallery-item';
-      item.dataset.index = i - 1;
-      item.setAttribute('role', 'listitem');
-      item.setAttribute('tabindex', '0');
-      item.setAttribute('aria-label', `Open image ${displayNum}`);
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gallery-item';
+      btn.dataset.index = String(i - 1);
+      btn.setAttribute('aria-label', `Open 3D render ${displayNum}`);
 
-      item.innerHTML = `
-        <img src="${src}" alt="3D Render ${displayNum}" loading="lazy"/>
-        <div class="gi-overlay" aria-hidden="true">
-          <span class="gi-num">${displayNum}</span>
-        </div>
-      `;
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = `3D Render ${displayNum}`;
+      img.width = 400;
+      img.height = 300;
+      img.loading = 'lazy';
+      img.decoding = 'async';
 
-      fragment.appendChild(item);
+      const overlay = document.createElement('span');
+      overlay.className = 'gi-overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'gi-num';
+      numSpan.textContent = displayNum;
+
+      overlay.appendChild(numSpan);
+      btn.append(img, overlay);
+      li.appendChild(btn);
+      galleryItems.push(li);
     }
 
-    galleryGrid.appendChild(fragment);
-
-    // Keyboard support for gallery items
-    galleryGrid.addEventListener('keydown', (e) => {
-      const item = e.target.closest('.gallery-item');
-      if (item && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        openLightbox(+item.dataset.index);
-      }
-    });
+    galleryGrid.replaceChildren(...galleryItems);
   }
 
 
   /* ============================================================
-     10. LIGHTBOX
+     10. LIGHTBOX (Native <dialog>)
   ============================================================ */
   let currentIndex = 0;
 
-  const lightbox = document.getElementById('lightbox');
-  const lbImg    = document.getElementById('lbImg');
-  const lbClose  = document.getElementById('lbClose');
-  const lbPrev   = document.getElementById('lbPrev');
-  const lbNext   = document.getElementById('lbNext');
+  const lightbox  = document.getElementById('lightbox');
+  const lbImg     = document.getElementById('lbImg');
+  const lbCounter = document.getElementById('lbCounter');
+  const lbClose   = document.getElementById('lbClose');
+  const lbPrev    = document.getElementById('lbPrev');
+  const lbNext    = document.getElementById('lbNext');
+
+  function updateLightboxImage(index) {
+    currentIndex = ((index % TOTAL_IMAGES) + TOTAL_IMAGES) % TOTAL_IMAGES;
+    const displayNum = String(currentIndex + 1).padStart(3, '0');
+    lbImg.src = imagePaths[currentIndex];
+    lbImg.alt = `3D Render ${displayNum}`;
+    if (lbCounter) {
+      lbCounter.textContent = `${displayNum} / ${String(TOTAL_IMAGES).padStart(3, '0')}`;
+    }
+  }
 
   function openLightbox(index) {
-    currentIndex = ((index % TOTAL_IMAGES) + TOTAL_IMAGES) % TOTAL_IMAGES;
-    lbImg.src    = imagePaths[currentIndex];
-    lightbox.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    lbClose.focus();
+    if (!lightbox) return;
+    updateLightboxImage(index);
+    if (!lightbox.open) {
+      lightbox.showModal();
+    }
+    lbClose?.focus();
   }
 
-  function closeLightbox() {
-    lightbox.classList.remove('open');
-    document.body.style.overflow = '';
-  }
+  function prevImage() { updateLightboxImage(currentIndex - 1); }
+  function nextImage() { updateLightboxImage(currentIndex + 1); }
 
-  function prevImage() { openLightbox(currentIndex - 1); }
-  function nextImage() { openLightbox(currentIndex + 1); }
-
-  // Open on gallery click
   if (galleryGrid) {
     galleryGrid.addEventListener('click', (e) => {
       const item = e.target.closest('.gallery-item');
-      if (item) openLightbox(+item.dataset.index);
+      if (item) openLightbox(Number(item.dataset.index));
     });
   }
 
-  // Lightbox controls
-  lbClose.addEventListener('click', closeLightbox);
-  lbPrev.addEventListener('click',  prevImage);
-  lbNext.addEventListener('click',  nextImage);
+  if (lightbox) {
+    lbClose?.addEventListener('click', () => lightbox.close());
+    lbPrev?.addEventListener('click',  prevImage);
+    lbNext?.addEventListener('click',  nextImage);
 
-  // Close on backdrop click
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-
-  // Keyboard navigation
-  document.addEventListener('keydown', (e) => {
-    if (!lightbox.classList.contains('open')) return;
-
-    switch (e.key) {
-      case 'Escape':      closeLightbox(); break;
-      case 'ArrowLeft':   prevImage();     break;
-      case 'ArrowRight':  nextImage();     break;
+    // Fallback for browsers without <dialog closedby="any">
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = lightbox.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      lightbox.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      lightbox.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e)) lightbox.close();
+      });
     }
-  });
+
+    // Arrow key navigation while modal dialog is open (Esc is handled natively)
+    lightbox.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevImage();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        nextImage();
+      }
+    });
+  }
 
 })();
